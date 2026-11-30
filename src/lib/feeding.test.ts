@@ -13,6 +13,7 @@ import {
   finishedTitle,
   idealFeedMl,
   lastFedAt,
+  makeMilkLabel,
   nextFeedingWindow,
   shouldMakeMilk,
 } from "./feeding";
@@ -203,5 +204,13 @@ describe("shouldMakeMilk", () => {
     expect(shouldMakeMilk({ from: HOUR }, 0)).toBe(false);
     expect(shouldMakeMilk({ from: HOUR }, HOUR / 2)).toBe(true);
     expect(shouldMakeMilk({ from: HOUR }, 2 * HOUR)).toBe(true);
+  });
+});
+
+describe("makeMilkLabel", () => {
+  it("shows the time to make milk, then asks once it is time", () => {
+    const at = new Date(HOUR / 2).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    expect(makeMilkLabel({ from: HOUR }, 0)).toBe(`Make milk at ${at}`);
+    expect(makeMilkLabel({ from: HOUR }, HOUR / 2)).toBe("Make milk now?");
   });
 });

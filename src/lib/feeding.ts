@@ -170,3 +170,9 @@ export const MAKE_MILK_LEAD_MS = 30 * 60 * 1000;
 export function shouldMakeMilk(next: Pick<FeedingEstimate, "from">, now: number): boolean {
   return next.from - now <= MAKE_MILK_LEAD_MS;
 }
+
+export function makeMilkLabel(next: Pick<FeedingEstimate, "from">, now: number): string {
+  if (shouldMakeMilk(next, now)) return "Make milk now?";
+  const at = new Date(next.from - MAKE_MILK_LEAD_MS).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  return `Make milk at ${at}`;
+}

@@ -5,7 +5,7 @@ import { Button } from "antd";
 import { Milk, Minimize } from "lucide-react";
 import { ageInDays, type BabyProfile } from "@/lib/baby";
 import type { Bottle } from "@/lib/bottles";
-import { burpEndsAt, nextFeedingWindow, shouldMakeMilk } from "@/lib/feeding";
+import { burpEndsAt, makeMilkLabel, nextFeedingWindow } from "@/lib/feeding";
 import { ACTION_LABELS, allowedActions, isExpired, type Action } from "@/lib/spoil";
 import { ACTION_STICKY, countdownColor, formatCountdown, STATUS_LABELS } from "./BottleCard";
 import { ACTION_ICONS } from "./icons";
@@ -148,7 +148,7 @@ function BottleTimers({
 function FeedingTimer({ bottles, profile, now }: { bottles: Bottle[]; profile: BabyProfile | null; now: number }) {
   const next = nextFeedingWindow(bottles, profile?.birthday ? ageInDays(profile.birthday, new Date(now)) : null, now);
   if (!next) return <Timer label="Next feeding" value="--:--" color="text-muted" detail="No feeding logged yet" size="min(22vw, 38vh)" />;
-  const corner = shouldMakeMilk(next, now) ? "Make milk?" : undefined;
+  const corner = makeMilkLabel(next, now);
   if (now < next.from) {
     return (
       <Timer
