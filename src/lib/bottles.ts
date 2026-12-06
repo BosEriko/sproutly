@@ -33,7 +33,7 @@ export interface Bottle extends BottleState {
   amountMl?: number;
 }
 
-function toBottle(id: string, data: DocumentData): Bottle {
+export function toBottle(id: string, data: DocumentData): Bottle {
   return {
     id,
     status: data.status,

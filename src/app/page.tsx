@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import type { User } from "firebase/auth";
 import { Alert, Button } from "antd";
-import { Bath, CalendarDays, Droplet, Maximize, Milk, Sun, type LucideIcon } from "lucide-react";
+import { Bath, CalendarDays, Download, Droplet, Maximize, Milk, Sun, type LucideIcon } from "lucide-react";
 import { AlarmPopup, type Alarm } from "@/components/AlarmPopup";
 import { AuthGate } from "@/components/AuthGate";
 import { BabyCard } from "@/components/BabyCard";
@@ -38,6 +38,7 @@ import {
 } from "@/lib/bottles";
 import type { BottleEdit } from "@/lib/bottleEdit";
 import { recentDayKeys, totalsByDay } from "@/lib/days";
+import { downloadExport } from "@/lib/exportData";
 import {
   averageIntake,
   burpEndsAt,
@@ -157,6 +158,7 @@ function Tracker({ user }: { user: User }) {
   const [picked, setPicked] = useState<Bottle | null>(null);
   const [historyMode, setHistoryMode] = useState<"menu" | "edit" | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const exitFullscreen = useCallback(() => setFullscreen(false), []);
   const handheld = useMediaQuery(HANDHELD, true);
 
@@ -225,6 +227,18 @@ function Tracker({ user }: { user: User }) {
     [],
   );
 
+  const handleExport = async () => {
+    setExporting(true);
+    setError(null);
+    try {
+      await downloadExport();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not export");
+    } finally {
+      setExporting(false);
+    }
+  };
+
   const closeHistory = () => {
     setHistoryMode(null);
     setPicked(null);
@@ -281,6 +295,18 @@ function Tracker({ user }: { user: User }) {
   return (
     <main className="mx-auto flex max-w-lg flex-col gap-6 px-4 pt-6 pb-[calc(3rem+env(safe-area-inset-bottom))]">
       <header className="relative">
+        <div className="absolute inset-y-0 left-0 flex items-center" style={{ rotate: "-3deg" }}>
+          <Button
+            type="primary"
+            aria-label="Export all data as CSV"
+            title="Export all data as CSV"
+            icon={<Download size={18} aria-hidden />}
+            loading={exporting}
+            onClick={handleExport}
+            className="sticky size-11!"
+            style={{ "--sticky": "var(--sticky-blue)" } as CSSProperties}
+          />
+        </div>
         <h1>
           <Logo size={40} />
         </h1>

@@ -1,9 +1,17 @@
 import type { User } from "firebase/auth";
-import { collection, limit, onSnapshot, orderBy, query } from "firebase/firestore";
+import { collection, limit, onSnapshot, orderBy, query, type DocumentData } from "firebase/firestore";
 import { apiRequest } from "./api";
 import { SUNLIGHT_COLLECTION } from "./collections";
 import { clientDb } from "./firebase";
 import type { SunlightDay } from "./sunlight";
+
+export function toSunlightDay(id: string, data: DocumentData): SunlightDay {
+  return {
+    date: id,
+    frontMin: typeof data.frontMin === "number" ? data.frontMin : null,
+    backMin: typeof data.backMin === "number" ? data.backMin : null,
+  };
+}
 
 export function subscribeSunlight(
   onChange: (days: SunlightDay[]) => void,
@@ -12,14 +20,7 @@ export function subscribeSunlight(
   const q = query(collection(clientDb(), SUNLIGHT_COLLECTION), orderBy("date", "desc"), limit(20));
   return onSnapshot(
     q,
-    (snap) =>
-      onChange(
-        snap.docs.map((d) => ({
-          date: d.id,
-          frontMin: typeof d.data().frontMin === "number" ? d.data().frontMin : null,
-          backMin: typeof d.data().backMin === "number" ? d.data().backMin : null,
-        })),
-      ),
+    (snap) => onChange(snap.docs.map((d) => toSunlightDay(d.id, d.data()))),
     onError,
   );
 }
