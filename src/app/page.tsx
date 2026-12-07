@@ -47,6 +47,7 @@ import {
   feedingRhythm,
   finishedTitle,
   idealFeedMl,
+  makeMilkLabel,
   nextFeedingWindow,
   RHYTHM_DAYS,
 } from "@/lib/feeding";
@@ -256,6 +257,7 @@ function Tracker({ user }: { user: User }) {
 
   const active = bottles?.filter((b) => b.status !== "done") ?? [];
   const burpUntil = bottles ? burpEndsAt(bottles, now) : null;
+  const burpNext = bottles && burpUntil !== null && active.length === 0 ? nextFeedingWindow(bottles, profile?.birthday ? ageInDays(profile.birthday, new Date(now)) : null, now) : null;
   const history = bottles?.filter((b) => b.status === "done").slice(0, 20) ?? [];
   const intake = bottles ? averageIntake(bottles, now) : null;
   const chartDays = recentDayKeys(now);
@@ -375,7 +377,7 @@ function Tracker({ user }: { user: User }) {
             Made milk
           </Button>
 
-          {burpUntil !== null && <BurpCard endsAt={burpUntil} now={now} />}
+          {burpUntil !== null && <BurpCard endsAt={burpUntil} now={now} tape={burpNext ? makeMilkLabel(burpNext, now) : undefined} />}
 
           {bottles === null ? (
             <DinoLoader label="Finding bottles…" />

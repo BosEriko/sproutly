@@ -216,6 +216,7 @@ export function FullscreenView({
 
   const active = bottles?.filter((b) => b.status !== "done") ?? [];
   const burpUntil = bottles ? burpEndsAt(bottles, now) : null;
+  const burpNext = bottles && burpUntil !== null && active.length === 0 ? nextFeedingWindow(bottles, profile?.birthday ? ageInDays(profile.birthday, new Date(now)) : null, now) : null;
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-background bg-[url('/dino-pattern.svg')] bg-size-[280px_280px]">
@@ -249,6 +250,7 @@ export function FullscreenView({
             size={active.length > 0 ? "min(11vw, 17vh)" : "min(22vw, 38vh)"}
             tilt={1}
             sticky="var(--sticky-lavender)"
+            corner={burpNext ? makeMilkLabel(burpNext, now) : undefined}
           />
         )}
         {bottles === null ? null : active.length > 0 ? (
