@@ -1,8 +1,18 @@
+export type Sex = "male" | "female";
+
+export const SEX_LABELS: Record<Sex, string> = { male: "Boy", female: "Girl" };
+
+export const MIN_GESTATIONAL_DAYS = 154;
+export const MAX_GESTATIONAL_DAYS = 308;
+
 export interface BabyProfile {
   name: string;
   birthday: string | null;
   weightKg: number | null;
   heightCm: number | null;
+  headCm: number | null;
+  sex: Sex | null;
+  gestationalDays: number | null;
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -47,4 +57,9 @@ export function ageLabel(birthday: string, now: Date): string {
   const years = Math.floor(months / 12);
   const rest = months % 12;
   return rest ? `${plural(years, "year")}, ${plural(rest, "month")} old` : `${plural(years, "year")} old`;
+}
+
+export function weeksAndDays(days: number): string {
+  if (days < 7) return plural(days, "day");
+  return `${plural(Math.floor(days / 7), "week")}${days % 7 ? ` ${plural(days % 7, "day")}` : ""}`;
 }

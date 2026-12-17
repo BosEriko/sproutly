@@ -8,7 +8,7 @@ import { clientDb } from "./firebase";
 export function toDiaper(id: string, data: DocumentData): DiaperChange {
   return {
     id,
-    kind: data.kind,
+    kind: data.kind === "wet" ? "wet" : "dirty",
     at: (data.at as Timestamp).toMillis(),
     size: isPoopSize(data.size) ? data.size : undefined,
   };

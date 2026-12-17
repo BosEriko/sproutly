@@ -1,6 +1,6 @@
 "use client";
 
-import { dateKey, formatDateKey } from "@/lib/sunlight";
+import { dateKey, formatDateKey } from "@/lib/dateKey";
 import { formatHour } from "@/lib/trends";
 
 export interface TimeDot {

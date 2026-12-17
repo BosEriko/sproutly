@@ -18,7 +18,7 @@ import {
   type PoopSize,
 } from "@/lib/diaper";
 import { recentDayKeys, totalsByDay } from "@/lib/days";
-import { dateKey } from "@/lib/sunlight";
+import { dateKey } from "@/lib/dateKey";
 import { hourlyLikelihood, inLastWeek, perDay } from "@/lib/trends";
 import { deleteDiaper, logDiaper, subscribeDiapers, updateDiaper } from "@/lib/diapers";
 import { DayChart } from "./DayChart";
@@ -50,13 +50,7 @@ function DirtyIcon({ size = 16, ...props }: SVGProps<SVGSVGElement> & { size?: n
 
 function KindIcon({ kind, size = 16 }: { kind: DiaperKind; size?: number }) {
   if (kind === "wet") return <Droplet size={size} aria-hidden />;
-  if (kind === "dirty") return <DirtyIcon size={size} aria-hidden />;
-  return (
-    <span className="inline-flex">
-      <Droplet size={size} aria-hidden />
-      <DirtyIcon size={size} aria-hidden />
-    </span>
-  );
+  return <DirtyIcon size={size} aria-hidden />;
 }
 
 function formatTime(ms: number) {
@@ -71,12 +65,11 @@ function formatAgo(ms: number) {
   return h ? `${h}h ${m}m ago` : `${m}m ago`;
 }
 
-const TILTS = [0.6, -0.4, 0.8];
+const TILTS = [0.6, -0.4];
 
 const STICKY: Record<DiaperKind, string> = {
   wet: "var(--sticky-blue)",
   dirty: "var(--sticky-yellow)",
-  both: "var(--sticky-pink)",
 };
 
 const SIZE_TILTS = [-0.6, 0.5, -0.4];
@@ -143,12 +136,12 @@ export function DiaperCard({ user, now }: { user: User; now: number }) {
   const last = changes?.[0];
   const chartDays = recentDayKeys(now);
   const week = (changes ?? []).filter((c) => inLastWeek(c.at, now));
-  const wetTimes = (changes ?? []).filter((c) => c.kind !== "dirty").map((c) => c.at);
-  const dirtyTimes = (changes ?? []).filter((c) => c.kind !== "wet").map((c) => c.at);
+  const wetTimes = (changes ?? []).filter((c) => c.kind === "wet").map((c) => c.at);
+  const dirtyTimes = (changes ?? []).filter((c) => c.kind === "dirty").map((c) => c.at);
 
   return (
     <>
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 gap-3">
         {DIAPER_KINDS.map((kind, i) => (
           <Button
             key={kind}
@@ -207,8 +200,8 @@ export function DiaperCard({ user, now }: { user: User; now: number }) {
           <Trends
             stats={[
               { label: "Changes/day", value: String(perDay(week.length)) },
-              { label: "Wet/day", value: String(perDay(week.filter((c) => c.kind !== "dirty").length)) },
-              { label: "Dirty/day", value: String(perDay(week.filter((c) => c.kind !== "wet").length)) },
+              { label: "Wet/day", value: String(perDay(week.filter((c) => c.kind === "wet").length)) },
+              { label: "Dirty/day", value: String(perDay(week.filter((c) => c.kind === "dirty").length)) },
             ]}
             hours={[
               { label: "Wet", color: STICKY.wet, likelihood: hourlyLikelihood(wetTimes, now) },
@@ -257,7 +250,7 @@ export function DiaperCard({ user, now }: { user: User; now: number }) {
             .catch(() => {});
         }}
       >
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 gap-2">
           {DIAPER_KINDS.map((kind, i) => (
             <Button
               key={kind}
@@ -277,7 +270,7 @@ export function DiaperCard({ user, now }: { user: User; now: number }) {
 
       <StickyModal
         open={mode === "log"}
-        title={editKind === "both" ? "Wet + dirty diaper" : "Dirty diaper"}
+        title="Dirty diaper"
         color={STICKY[editKind]}
         okText="Log"
         okColor="var(--sticky-mint)"

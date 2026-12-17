@@ -1,27 +1,36 @@
-import { collection, getDocs, type DocumentData } from "firebase/firestore";
-import { toBath } from "./baths";
+import { collection, getDocs, query, Timestamp, where, type DocumentData } from "firebase/firestore";
 import { toBottle } from "./bottles";
-import { BATHS_COLLECTION, BOTTLES_COLLECTION, DIAPERS_COLLECTION, PROFILE_HISTORY_COLLECTION, SUNLIGHT_COLLECTION } from "./collections";
+import { BOTTLES_COLLECTION, DIAPERS_COLLECTION, PROFILE_HISTORY_COLLECTION, SCHEDULES_COLLECTION, VITAMINS_COLLECTION } from "./collections";
+import { recentDayKeys } from "./days";
 import { toDiaper } from "./diapers";
 import { exportRows, toCsv } from "./exportCsv";
 import { clientDb } from "./firebase";
 import { toProfileHistoryEntry } from "./profile";
-import { toSunlightDay } from "./sunlightDays";
+import { toSchedule } from "./schedules";
 
-async function fetchAll<T>(path: string, convert: (id: string, data: DocumentData) => T): Promise<T[]> {
-  const snap = await getDocs(collection(clientDb(), path));
+async function fetchSince<T>(
+  path: string,
+  field: string,
+  start: Timestamp | string,
+  convert: (id: string, data: DocumentData) => T,
+): Promise<T[]> {
+  const snap = await getDocs(query(collection(clientDb(), path), where(field, ">=", start)));
   return snap.docs.map((d) => convert(d.id, d.data()));
 }
 
 export async function downloadExport(): Promise<void> {
-  const [bottles, diapers, baths, sunlight, profileHistory] = await Promise.all([
-    fetchAll(BOTTLES_COLLECTION, toBottle),
-    fetchAll(DIAPERS_COLLECTION, toDiaper),
-    fetchAll(BATHS_COLLECTION, toBath),
-    fetchAll(SUNLIGHT_COLLECTION, toSunlightDay),
-    fetchAll(PROFILE_HISTORY_COLLECTION, toProfileHistoryEntry),
+  const days = recentDayKeys(Date.now());
+  const firstDay = days[0];
+  const today = days[days.length - 1];
+  const start = Timestamp.fromDate(new Date(`${firstDay}T00:00`));
+  const [bottles, diapers, schedules, vitamins, profileHistory] = await Promise.all([
+    fetchSince(BOTTLES_COLLECTION, "madeAt", start, toBottle),
+    fetchSince(DIAPERS_COLLECTION, "at", start, toDiaper),
+    fetchSince(SCHEDULES_COLLECTION, "date", firstDay, toSchedule),
+    fetchSince(VITAMINS_COLLECTION, "date", firstDay, (id) => id),
+    fetchSince(PROFILE_HISTORY_COLLECTION, "at", start, toProfileHistoryEntry),
   ]);
-  const csv = toCsv(exportRows({ bottles, diapers, baths, sunlight, profileHistory }));
+  const csv = toCsv(exportRows({ bottles, diapers, schedules: schedules.filter((s) => s.date <= today), vitamins, profileHistory }));
   const url = URL.createObjectURL(new Blob(["﻿", csv], { type: "text/csv;charset=utf-8" }));
   const link = document.createElement("a");
   link.href = url;

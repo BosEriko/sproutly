@@ -6,16 +6,16 @@ const change = (kind: DiaperChange["kind"], time: number): DiaperChange => ({ id
 
 describe("changesToday", () => {
   it("keeps only changes since local midnight", () => {
-    const changes = [change("wet", at(23, 15)), change("dirty", at(1)), change("both", at(9))];
-    expect(changesToday(changes, new Date(at(10))).map((c) => c.kind)).toEqual(["dirty", "both"]);
+    const changes = [change("wet", at(23, 15)), change("dirty", at(1)), change("wet", at(9))];
+    expect(changesToday(changes, new Date(at(10))).map((c) => c.kind)).toEqual(["dirty", "wet"]);
   });
 });
 
 describe("countDiapers", () => {
-  it("counts a both change as wet and dirty", () => {
-    expect(countDiapers([change("wet", 1), change("dirty", 2), change("both", 3), change("wet", 4)])).toEqual({
+  it("counts wet and dirty changes", () => {
+    expect(countDiapers([change("wet", 1), change("dirty", 2), change("wet", 3), change("wet", 4)])).toEqual({
       wet: 3,
-      dirty: 2,
+      dirty: 1,
     });
   });
 });
@@ -23,7 +23,7 @@ describe("countDiapers", () => {
 describe("isDiaperKind", () => {
   it("only accepts known kinds", () => {
     expect(isDiaperKind("wet")).toBe(true);
-    expect(isDiaperKind("both")).toBe(true);
+    expect(isDiaperKind("both")).toBe(false);
     expect(isDiaperKind("sticky")).toBe(false);
     expect(isDiaperKind(undefined)).toBe(false);
   });
@@ -39,9 +39,8 @@ describe("isPoopSize", () => {
 });
 
 describe("hasPoop", () => {
-  it("is true for dirty and both", () => {
+  it("is true only for dirty", () => {
     expect(hasPoop("wet")).toBe(false);
     expect(hasPoop("dirty")).toBe(true);
-    expect(hasPoop("both")).toBe(true);
   });
 });

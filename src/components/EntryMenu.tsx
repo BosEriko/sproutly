@@ -9,6 +9,7 @@ export function EntryMenu({
   open,
   title,
   canEdit = true,
+  deleteText = "Delete this entry? Its Discord card will be removed too.",
   onEdit,
   onDelete,
   onClose,
@@ -16,6 +17,7 @@ export function EntryMenu({
   open: boolean;
   title: ReactNode;
   canEdit?: boolean;
+  deleteText?: string;
   onEdit: () => void;
   onDelete: () => Promise<void>;
   onClose: () => void;
@@ -47,7 +49,7 @@ export function EntryMenu({
     <StickyModal open={open} title={title} color="var(--sticky-yellow)" showFooter={false} onCancel={onClose}>
       {confirming ? (
         <div className="flex flex-col gap-4 pt-2">
-          <p>Delete this entry? Its Discord card will be removed too.</p>
+          <p>{deleteText}</p>
           <div className="flex justify-end gap-2">
             <Button type="text" onClick={() => setConfirming(false)} disabled={deleting}>
               Keep it

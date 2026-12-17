@@ -4,19 +4,20 @@ import { EXPORT_COLUMNS, exportRows, toCsv, type ExportData } from "./exportCsv"
 
 const at = (h: number, m = 0) => new Date(2026, 11, 1, h, m).getTime();
 const event = (type: BottleEvent["type"], when: number): BottleEvent => ({ type, at: when, by: "u", byName: "Mom" });
-const empty: ExportData = { bottles: [], diapers: [], baths: [], sunlight: [], profileHistory: [] };
+const empty: ExportData = { bottles: [], diapers: [], schedules: [], vitamins: [], profileHistory: [] };
 const column = (row: string[], name: (typeof EXPORT_COLUMNS)[number]) => row[EXPORT_COLUMNS.indexOf(name)];
 
 describe("exportRows", () => {
   it("writes a header and one row per entry, oldest first", () => {
     const rows = exportRows({
       ...empty,
-      diapers: [{ id: "d", kind: "both", at: at(9), size: "large" }],
-      baths: [{ id: "b", at: at(8) }],
+      diapers: [{ id: "d", kind: "dirty", at: at(9), size: "large" }],
+      schedules: [{ id: "s", date: "2026-11-30", purpose: "Checkup", doctor: "", notes: "" }],
+      vitamins: ["2026-12-01"],
     });
     expect(rows[0]).toEqual([...EXPORT_COLUMNS]);
-    expect(rows.slice(1).map((r) => column(r, "Category"))).toEqual(["Bath", "Diaper"]);
-    expect(column(rows[2], "Poop size")).toBe("Large");
+    expect(rows.slice(1).map((r) => column(r, "Category"))).toEqual(["Schedule", "Vitamins", "Diaper"]);
+    expect(column(rows[3], "Poop size")).toBe("Large");
   });
 
   it("includes a finished bottle's times, amount and feed length", () => {

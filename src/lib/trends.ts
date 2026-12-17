@@ -1,4 +1,4 @@
-import { dateKey } from "./sunlight";
+import { dateKey } from "./dateKey";
 
 const DAY = 24 * 60 * 60 * 1000;
 export const TREND_DAYS = 7;

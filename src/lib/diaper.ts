@@ -1,11 +1,10 @@
-export type DiaperKind = "wet" | "dirty" | "both";
+export type DiaperKind = "wet" | "dirty";
 
-export const DIAPER_KINDS: DiaperKind[] = ["wet", "dirty", "both"];
+export const DIAPER_KINDS: DiaperKind[] = ["wet", "dirty"];
 
 export const DIAPER_LABELS: Record<DiaperKind, string> = {
   wet: "Wet",
   dirty: "Dirty",
-  both: "Both",
 };
 
 export type PoopSize = "small" | "medium" | "large";
@@ -40,7 +39,7 @@ export function isPoopSize(value: unknown): value is PoopSize {
 }
 
 export function hasPoop(kind: DiaperKind) {
-  return kind !== "wet";
+  return kind === "dirty";
 }
 
 export function changesToday(changes: DiaperChange[], now: Date): DiaperChange[] {
@@ -50,7 +49,7 @@ export function changesToday(changes: DiaperChange[], now: Date): DiaperChange[]
 
 export function countDiapers(changes: DiaperChange[]) {
   return {
-    wet: changes.filter((c) => c.kind !== "dirty").length,
-    dirty: changes.filter((c) => c.kind !== "wet").length,
+    wet: changes.filter((c) => c.kind === "wet").length,
+    dirty: changes.filter((c) => c.kind === "dirty").length,
   };
 }

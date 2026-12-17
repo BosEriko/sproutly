@@ -30,6 +30,9 @@ export async function PUT(req: NextRequest) {
           birthday: data.birthday ?? null,
           weightKg: data.weightKg ?? null,
           heightCm: data.heightCm ?? null,
+          headCm: data.headCm ?? null,
+          sex: data.sex ?? null,
+          gestationalDays: data.gestationalDays ?? null,
         }
       : null;
     const changes = profileChanges(before, profile);

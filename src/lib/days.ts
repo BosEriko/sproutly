@@ -1,4 +1,4 @@
-import { dateKey } from "./sunlight";
+import { dateKey } from "./dateKey";
 
 export const CHART_DAYS = 7;
 

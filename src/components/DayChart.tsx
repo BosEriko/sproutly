@@ -3,7 +3,7 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Button } from "antd";
 import { ChartColumn, ChartLine, ChartScatter, type LucideIcon } from "lucide-react";
-import { dateKey, formatDateKey } from "@/lib/sunlight";
+import { dateKey, formatDateKey } from "@/lib/dateKey";
 import { formatHour } from "@/lib/trends";
 import { PenCircle } from "./PenCircle";
 

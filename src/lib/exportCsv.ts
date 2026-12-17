@@ -1,15 +1,14 @@
-import type { Bath } from "./bath";
 import type { Bottle } from "./bottles";
 import { DIAPER_LABELS, POOP_SIZE_LABELS, type DiaperChange } from "./diaper";
 import { feedingDuration } from "./feeding";
 import { describeChange, type ProfileHistoryEntry } from "./profileHistory";
-import type { SunlightDay } from "./sunlight";
+import type { Schedule } from "./schedule";
 
 export interface ExportData {
   bottles: Bottle[];
   diapers: DiaperChange[];
-  baths: Bath[];
-  sunlight: SunlightDay[];
+  schedules: Schedule[];
+  vitamins: string[];
   profileHistory: ProfileHistoryEntry[];
 }
 
@@ -24,9 +23,9 @@ export const EXPORT_COLUMNS = [
   "Ended",
   "Feed length (min)",
   "Poop size",
-  "Sunlight front (min)",
-  "Sunlight back (min)",
   "Change",
+  "Doctor",
+  "Notes",
   "By",
 ] as const;
 
@@ -80,23 +79,14 @@ export function exportRows(data: ExportData): string[][] {
         "Poop size": d.size ? POOP_SIZE_LABELS[d.size] : "",
       },
     })),
-    ...data.baths.map((b) => ({
-      at: b.at,
-      row: { Category: "Bath", Date: formatDate(b.at), Time: formatTime(b.at), Type: "Bath" },
+    ...data.schedules.map((s) => ({
+      at: new Date(`${s.date}T00:00`).getTime(),
+      row: { Category: "Schedule", Date: s.date, Type: s.purpose, Doctor: s.doctor, Notes: s.notes },
     })),
-    ...data.sunlight.map((s) => {
-      const [y, m, d] = s.date.split("-").map(Number);
-      return {
-        at: new Date(y, m - 1, d).getTime(),
-        row: {
-          Category: "Sunlight",
-          Date: s.date,
-          Type: "Sunlight",
-          "Sunlight front (min)": s.frontMin ?? "",
-          "Sunlight back (min)": s.backMin ?? "",
-        },
-      };
-    }),
+    ...data.vitamins.map((date) => ({
+      at: new Date(`${date}T00:00`).getTime(),
+      row: { Category: "Vitamins", Date: date, Type: "Taken" },
+    })),
     ...data.profileHistory.flatMap((entry) =>
       entry.changes.map((change) => ({
         at: entry.at,

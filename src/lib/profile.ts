@@ -20,6 +20,9 @@ export function subscribeProfile(
         birthday: data.birthday ?? null,
         weightKg: data.weightKg ?? null,
         heightCm: data.heightCm ?? null,
+        headCm: data.headCm ?? null,
+        sex: data.sex ?? null,
+        gestationalDays: data.gestationalDays ?? null,
       });
     },
     onError,
@@ -39,7 +42,7 @@ export function subscribeProfileHistory(
   onChange: (entries: ProfileHistoryEntry[]) => void,
   onError: (error: Error) => void,
 ): () => void {
-  const q = query(collection(clientDb(), PROFILE_HISTORY_COLLECTION), orderBy("at", "desc"), limit(50));
+  const q = query(collection(clientDb(), PROFILE_HISTORY_COLLECTION), orderBy("at", "desc"), limit(500));
   return onSnapshot(
     q,
     (snap) => onChange(snap.docs.map((d) => toProfileHistoryEntry(d.id, d.data()))),

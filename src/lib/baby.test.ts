@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ageLabel } from "./baby";
+import { ageLabel, weeksAndDays } from "./baby";
 
 const on = (y: number, m: number, d: number) => new Date(y, m - 1, d, 15, 30);
 
@@ -28,5 +28,11 @@ describe("ageLabel", () => {
 
   it("handles future birthdays", () => {
     expect(ageLabel("2026-12-01", on(2026, 11, 16))).toBe("Not born yet");
+  });
+});
+
+describe("weeksAndDays", () => {
+  it("splits days into weeks and days", () => {
+    expect([0, 1, 7, 62, 235].map(weeksAndDays)).toEqual(["0 days", "1 day", "1 week", "8 weeks 6 days", "33 weeks 4 days"]);
   });
 });

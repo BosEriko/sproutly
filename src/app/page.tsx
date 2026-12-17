@@ -2,13 +2,12 @@
 
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import type { User } from "firebase/auth";
-import { Alert, Button } from "antd";
-import { Bath, CalendarDays, Download, Droplet, Maximize, Milk, Sun, type LucideIcon } from "lucide-react";
+import { Alert, Button, Tooltip } from "antd";
+import { CalendarDays, Download, Droplet, Maximize, Milk, Pill, type LucideIcon } from "lucide-react";
 import { AlarmPopup, type Alarm } from "@/components/AlarmPopup";
 import { AuthGate } from "@/components/AuthGate";
 import { BabyCard } from "@/components/BabyCard";
 import { BabyDrawer } from "@/components/BabyDrawer";
-import { BathCard } from "@/components/BathCard";
 import { BottleCard, formatCountdown } from "@/components/BottleCard";
 import { BottleEditDialog } from "@/components/BottleEditDialog";
 import { BurpCard } from "@/components/BurpCard";
@@ -24,9 +23,10 @@ import { InstallPrompt } from "@/components/InstallPrompt";
 import { Logo } from "@/components/Logo";
 import { formatDuration, NextFeedingCard } from "@/components/NextFeedingCard";
 import { PenCircle } from "@/components/PenCircle";
-import { SunlightCard } from "@/components/SunlightCard";
+import { ScheduleCard } from "@/components/ScheduleCard";
 import { TimeDotChart, type TimeDot } from "@/components/TimeDotChart";
 import { Trends } from "@/components/Trends";
+import { VitaminsCard } from "@/components/VitaminsCard";
 import { ageInDays, type BabyProfile } from "@/lib/baby";
 import {
   createBottle,
@@ -55,7 +55,7 @@ import { HANDHELD } from "@/lib/install-prompt";
 import { notifyDiscord } from "@/lib/notify";
 import { subscribeProfile } from "@/lib/profile";
 import { isExpired, type Action } from "@/lib/spoil";
-import { dateKey } from "@/lib/sunlight";
+import { dateKey } from "@/lib/dateKey";
 import { hourlyLikelihood, inLastWeek, perDay } from "@/lib/trends";
 import { useMediaQuery } from "@/lib/use-media-query";
 
@@ -68,13 +68,13 @@ function useNow(intervalMs = 1000) {
   return now;
 }
 
-type Tab = "milk" | "diaper" | "bath" | "sunlight";
+type Tab = "milk" | "diaper" | "schedule" | "vitamins";
 
 const TABS: { value: Tab; label: string; icon: LucideIcon; color: string; tilt: number }[] = [
   { value: "milk", label: "Milk", icon: Milk, color: "var(--sticky-mint)", tilt: -1 },
   { value: "diaper", label: "Diaper", icon: Droplet, color: "var(--sticky-blue)", tilt: 0.8 },
-  { value: "bath", label: "Bath", icon: Bath, color: "var(--sticky-lavender)", tilt: -0.6 },
-  { value: "sunlight", label: "Sunlight", icon: Sun, color: "var(--sticky-sun)", tilt: 1 },
+  { value: "schedule", label: "Schedule", icon: CalendarDays, color: "var(--sticky-lavender)", tilt: -0.6 },
+  { value: "vitamins", label: "Vitamins", icon: Pill, color: "var(--sticky-sun)", tilt: 1 },
 ];
 
 const TAB_KEY = "sproutly:tab";
@@ -298,16 +298,17 @@ function Tracker({ user }: { user: User }) {
     <main className="mx-auto flex max-w-lg flex-col gap-6 px-4 pt-6 pb-[calc(3rem+env(safe-area-inset-bottom))]">
       <header className="relative">
         <div className="absolute inset-y-0 left-0 flex items-center" style={{ rotate: "-3deg" }}>
-          <Button
-            type="primary"
-            aria-label="Export all data as CSV"
-            title="Export all data as CSV"
-            icon={<Download size={18} aria-hidden />}
-            loading={exporting}
-            onClick={handleExport}
-            className="sticky size-11!"
-            style={{ "--sticky": "var(--sticky-blue)" } as CSSProperties}
-          />
+          <Tooltip title="Downloads only the last 7 days of data" placement="bottomLeft">
+            <Button
+              type="primary"
+              aria-label="Download the last 7 days of data as CSV"
+              icon={<Download size={18} aria-hidden />}
+              loading={exporting}
+              onClick={handleExport}
+              className="sticky size-11!"
+              style={{ "--sticky": "var(--sticky-blue)" } as CSSProperties}
+            />
+          </Tooltip>
         </div>
         <h1>
           <Logo size={40} />
@@ -481,8 +482,8 @@ function Tracker({ user }: { user: User }) {
       )}
 
       {tab === "diaper" && <DiaperCard user={user} now={now} />}
-      {tab === "bath" && <BathCard user={user} now={now} />}
-      {tab === "sunlight" && <SunlightCard user={user} now={now} />}
+      {tab === "schedule" && <ScheduleCard user={user} now={now} />}
+      {tab === "vitamins" && <VitaminsCard user={user} now={now} />}
 
       <FinishDialog
         open={finishing !== null}

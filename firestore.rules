@@ -33,6 +33,16 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    match /apps/sproutly/schedules/{scheduleId} {
+      allow read: if isAllowed();
+      allow write: if false;
+    }
+
+    match /apps/sproutly/vitamins/{date} {
+      allow read: if isAllowed();
+      allow write: if false;
+    }
+
     match /apps/sproutly/profileHistory/{entryId} {
       allow read: if isAllowed();
       allow write: if false;
